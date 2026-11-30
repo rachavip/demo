@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-app-theme="night">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>夜读 · 演示站</title>
+<meta name="description" content="夜读（night-library）Web 演示站：仿真实界面的交互演示，数据为演示假数据。">
+<link rel="icon" href="logo-icon.png">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* 演示站样式——变量全部来自 tokens.css（与主仓库同步），布局照抄主仓库 library.css */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html { background: var(--night-900); }
+body {
+  min-height: 100vh;
+  background: var(--night-900);
+  color: var(--paper);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+a { color: var(--amber); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font-family: inherit; cursor: pointer; }
+
+/* ---- 演示声明横幅 ---- */
+.demo-banner {
+  padding: 7px 20px;
+  text-align: center;
+  color: var(--night-900);
+  background: var(--amber);
+  font-size: 12.5px;
+  letter-spacing: .5px;
+}
+.demo-banner strong { font-weight: 700; }
+.demo-banner a { color: var(--night-900); text-decoration: underline; }
+
+/* ---- 顶栏（照抄主仓库 .topbar）---- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 64px;
+  padding: 8px 40px;
+  background: rgba(11, 18, 28, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line-soft);
+}
+:root[data-app-theme="paper"] .topbar { background: rgba(239, 233, 220, 0.94); }
+:root[data-app-theme="ink"] .topbar { background: rgba(7, 9, 11, 0.94); }
+:root[data-app-theme="tide"] .topbar { background: rgba(7, 26, 27, 0.94); }
+.brand {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  font-family: var(--f-brand);
+  font-size: 28px;
+  font-weight: var(--w-brand);
+  letter-spacing: var(--ls-brand);
+  white-space: nowrap;
+}
+#brand-name {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  padding: 1px 5px;
+  border: 1px solid var(--brand-accent, var(--amber));
+  border-radius: 4px;
+  letter-spacing: 0;
+}
+.brand-first, .brand-last { font-family: var(--f-brand); font-weight: var(--w-brand); }
+.brand-first { color: #fff; }
+.brand-last {
+  margin-left: 2px;
+  padding: 0 4px;
+  color: var(--brand-ink, #0B121C);
+  background: var(--brand-accent, #FFA500);
+  border-radius: 3px;
+}
+:root[data-app-theme="paper"] .brand-first { color: var(--paper); }
+.brand-logo { width: 48px; height: 48px; object-fit: contain; flex: none; align-self: center; }
+@media (max-width: 720px) { .brand-logo { width: 38px; height: 38px; } }
+.brand-sub { font-family: var(--sans); font-size: 13px; letter-spacing: 1px; color: var(--dim); }
+.version-badge {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.version-badge:hover, .version-badge[aria-expanded="true"] { color: var(--amber); border-color: var(--amber); }
+.version-pop {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  z-index: 60;
+  width: min(340px, 82vw);
+  padding: 14px 16px;
+  background: var(--night-900);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+.version-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.version-pop-head strong { font-family: var(--serif); font-size: 16px; font-weight: 500; color: var(--paper); }
+.version-date { margin: 4px 0 10px; color: var(--dim); font-family: var(--mono); font-size: 12px; }
+.version-notes { margin: 0 0 12px; padding-left: 16px; color: var(--dim); font-size: 13px; line-height: 1.6; }
+.version-notes li + li { margin-top: 4px; }
+.version-notes li::marker { color: var(--amber); }
+.version-check { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+.version-result { color: var(--dim); font-size: 13px; }
+.topbar-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--night-800);
+  color: var(--dim);
+}
+.search input {
+  width: 150px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--paper);
+  font-size: 13px;
+}
+.search input::placeholder { color: var(--dim); }
+.sort-label { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; }
+.sort-label select {
+  padding: 5px 8px;
+  color: var(--paper);
+  background: var(--night-800);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 13px;
+}
+.theme-dots { display: flex; align-items: center; gap: 6px; }
+.theme-dot {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  padding: 0;
+}
+.theme-dot[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--night-900), 0 0 0 3.5px var(--amber); }
+.repo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  color: var(--night-900);
+  background: var(--amber);
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.repo-link:hover { text-decoration: none; filter: brightness(1.08); }
+:root[data-app-theme="paper"] .repo-link { color: var(--paper); }
+
+/* ---- 主体布局（照抄主仓库：左 rail 右 shelf）---- */
+main { max-width: 1500px; margin: 0 auto; padding: 0 40px 60px; }
+.intro { padding: 30px 0 6px; }
+.intro h1 {
+  font-family: var(--f-head);
+  font-size: 30px;
+  font-weight: var(--w-head);
+  letter-spacing: var(--ls-head);
+}
+.intro h1 span { color: var(--amber); }
+.intro p { margin-top: 6px; color: var(--dim); font-size: 14px; }
+.layout { display: grid; grid-template-columns: 296px minmax(0, 1fr); gap: 34px; padding-top: 22px; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } main, .topbar { padding-left: 18px; padding-right: 18px; } }
+.rail {
+  position: sticky;
+  top: 80px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+}
+@media (max-width: 900px) { .rail { position: static; max-height: none; } }
+.rail-group-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.rail-group-head h2 {
+  font-family: var(--f-head);
+  font-size: 16px;
+  font-weight: var(--w-head);
+  letter-spacing: var(--ls-head);
+  color: var(--paper);
+}
+.rail-items { display: flex; flex-direction: column; gap: 2px; }
+.rail-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--dim);
+  font-size: 14px;
+  text-align: left;
+}
+.rail-item:hover { color: var(--paper); background: var(--night-800); }
+.rail-item.is-active { color: var(--amber); background: var(--amber-soft); }
+.rail-item i { font-style: normal; font-family: var(--mono); font-size: 12px; }
+.rail-note { color: var(--dim); font-size: 12.5px; line-height: 1.7; padding: 4px 12px; }
+.rail-note code { font-family: var(--mono); font-size: 11.5px; color: var(--amber); }
+
+/* ---- 书架（照抄主仓库 .shelf/.cover/.book）---- */
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 34px 26px; }
+.book { position: relative; min-width: 0; cursor: pointer; }
+.cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: var(--night-700);
+  border-left: 3px solid rgba(233, 162, 59, 0.5);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45), 0 10px 22px rgba(0, 0, 0, 0.28);
+  transition: transform 0.24s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.24s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.book:hover .cover {
+  transform: translateY(-4px);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45), 0 16px 28px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--amber);
+}
+/* 演示封面：纯 CSS 画的假封面（无真实书籍图片） */
+.demo-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  text-align: center;
+}
+.demo-cover b {
+  font-family: var(--kai);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: rgba(245, 240, 228, 0.94);
+  writing-mode: vertical-rl;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.demo-cover i { font-style: normal; font-size: 11px; letter-spacing: 2px; color: rgba(245, 240, 228, 0.62); align-self: flex-end; }
+.demo-cover::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(245, 240, 228, 0.22);
+  pointer-events: none;
+}
+.format-tags { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; z-index: 2; }
+.format-tag {
+  padding: 2px 6px;
+  color: var(--paper);
+  background: rgba(11, 18, 28, 0.72);
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+.progress-line { display: block; height: 2px; margin-top: 9px; background: var(--line-soft); }
+.progress-line i { display: block; height: 100%; background: var(--amber); }
+.book-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 12px 0 2px;
+  font-family: var(--f-book);
+  font-size: 18px;
+  font-weight: var(--w-book);
+  letter-spacing: var(--ls-book);
+  line-height: 1.42;
+}
+.book-author { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dim); font-size: 13px; }
+.shelf-empty { grid-column: 1 / -1; padding: 40px 0; color: var(--dim); font-size: 14px; text-align: center; }
+
+/* ---- 书籍详情弹层（照抄主仓库 .book-sheet 思路）---- */
+.sheet-scrim, .reader-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--scrim);
+  backdrop-filter: blur(3px);
+}
+.book-sheet {
+  position: fixed;
+  z-index: 41;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(720px, 96vw);
+  max-height: 86vh;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 22px;
+  padding: 26px;
+  background: var(--night-800);
+  border: 1px solid var(--line);
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.5);
+}
+@media (max-width: 560px) { .book-sheet { grid-template-columns: 110px minmax(0, 1fr); padding: 18px; } }
+.book-sheet-cover {
+  aspect-ratio: 2 / 3;
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+  border-left: 3px solid rgba(233, 162, 59, 0.5);
+  box-shadow: 3px 3px 0 rgba(0,0,0,.4);
+}
+.book-sheet-close { position: absolute; top: 10px; right: 12px; border: 0; background: transparent; color: var(--dim); font-size: 22px; line-height: 1; }
+.book-sheet-close:hover { color: var(--amber); }
+.book-sheet-name {
+  margin-top: 14px;
+  font-family: var(--f-book);
+  font-size: 22px;
+  font-weight: var(--w-book);
+  letter-spacing: var(--ls-book);
+}
+.book-sheet-author { margin-top: 4px; color: var(--dim); font-size: 13px; }
+.book-sheet-formats { display: flex; gap: 6px; margin-top: 10px; }
+.state-switch { display: flex; gap: 6px; margin-top: 16px; flex-wrap: wrap; }
+.state-btn {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--dim);
+  font-size: 13px;
+}
+.state-btn.is-active { color: var(--amber); border-color: var(--amber); background: var(--amber-soft); }
+.book-sheet-links { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.primary-btn {
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--amber);
+  color: var(--night-900);
+  font-size: 14px;
+  font-weight: 600;
+}
+.primary-btn:hover { filter: brightness(1.08); }
+.ghost-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--dim);
+  font-size: 13px;
+}
+.ghost-btn:hover { color: var(--amber); border-color: var(--amber); }
+.demo-note { margin-top: 14px; color: var(--dim); font-size: 12px; line-height: 1.6; }
+
+/* ---- 阅读器弹层（照抄主仓库 reader 的纸面质感）---- */
+.reader {
+  position: fixed;
+  inset: 0;
+  z-index: 51;
+  display: flex;
+  flex-direction: column;
+  background: var(--sheet, #F5F0E4);
+  color: var(--sheet-ink, #2B2A25);
+}
+.reader-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  border-bottom: 1px solid rgba(43, 42, 37, 0.14);
+}
+.reader-bar .back { border: 0; background: transparent; color: #6F6A5C; font-size: 14px; }
+.reader-bar .back:hover { color: #2B2A25; }
+.reader-bar h3 { flex: 1; font-family: var(--kai); font-size: 16px; font-weight: 700; letter-spacing: 1px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reader-fn { display: flex; gap: 8px; }
+.reader-fn button { border: 1px solid rgba(43,42,37,.25); border-radius: 3px; background: transparent; color: #6F6A5C; font-size: 13px; padding: 4px 10px; }
+.reader-fn button:hover { color: #2B2A25; border-color: #2B2A25; }
+.reader-page { flex: 1; overflow-y: auto; padding: 40px 20px 30px; }
+.reader-sheet {
+  max-width: 680px;
+  margin: 0 auto;
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 2.1;
+}
+.reader-sheet h2 { font-family: var(--kai); font-size: 24px; letter-spacing: 4px; text-align: center; margin-bottom: 26px; }
+.reader-sheet p { text-indent: 2em; margin-bottom: 1em; }
+.reader-foot { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-top: 1px solid rgba(43,42,37,.14); }
+.reader-foot button { border: 1px solid rgba(43,42,37,.25); border-radius: 3px; background: transparent; color: #6F6A5C; font-size: 13px; padding: 6px 18px; }
+.reader-foot button:hover:not([disabled]) { color: #2B2A25; border-color: #2B2A25; }
+.reader-foot button[disabled] { opacity: .35; cursor: default; }
+.reader-progress { color: #6F6A5C; font-family: var(--mono); font-size: 12px; }
+
+/* ---- 功能亮点区 ---- */
+.features { margin-top: 56px; }
+.features h2 { font-family: var(--f-head); font-size: 22px; letter-spacing: var(--ls-head); margin-bottom: 6px; }
+.features > p { color: var(--dim); font-size: 14px; margin-bottom: 22px; }
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.feature-card {
+  padding: 18px;
+  background: var(--night-800);
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+}
+.feature-card b { display: block; margin-bottom: 6px; font-family: var(--kai); font-size: 16px; letter-spacing: 1px; color: var(--amber); font-weight: 700; }
+.feature-card span { color: var(--dim); font-size: 13px; line-height: 1.7; }
+.feature-card .server-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid var(--line); border-radius: 2px; color: var(--dim); font-family: var(--mono); font-size: 10px; letter-spacing: 0; }
+
+/* ---- 页脚 ---- */
+footer { border-top: 1px solid var(--line-soft); padding: 34px 40px 46px; }
+.footer-inner { max-width: 1500px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+footer h4 { font-family: var(--f-head); font-size: 15px; letter-spacing: var(--ls-head); margin-bottom: 10px; }
+footer p, footer li { color: var(--dim); font-size: 13px; line-height: 1.8; }
+footer ul { list-style: none; }
+footer code {
+  display: block;
+  padding: 10px 14px;
+  background: var(--night-800);
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.9;
+  white-space: pre;
+  overflow-x: auto;
+}
+.footer-note { max-width: 1500px; margin: 26px auto 0; padding-top: 16px; border-top: 1px solid var(--line-soft); color: var(--dim); font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  <strong>演示站</strong> — 这里的一切都是演示假数据，不提供真实书籍与服务。想看真实运行中的夜读，去实际站点：
+  <a href="https://yedu.racha.cc.cd" target="_blank" rel="noopener">yedu.racha.cc.cd ↗</a> ·
+  <a href="https://github.com/rachavip/night-library" target="_blank" rel="noopener">主项目 GitHub →</a>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <img class="brand-logo" src="logo-icon.png" alt="" aria-hidden="true">
+    <span id="brand-name"><span class="brand-first">夜</span><span class="brand-last">读</span></span>
+    <span class="brand-sub">演示站</span>
+    <button type="button" class="version-badge" id="version-badge" aria-expanded="false">当前版本：3.21（演示）</button>
+    <div class="version-pop" id="version-pop" hidden>
+      <div class="version-pop-head"><strong>版本 3.21</strong><button type="button" class="book-sheet-close" id="version-close" aria-label="关闭">×</button></div>
+      <div class="version-date">2026-11-29 · 演示站快照，跟随主仓库同步</div>
+      <ul class="version-notes">
+        <li>全部视图里，已归进手动丛书的书封面标「已归组」，进丛书目录后不显示</li>
+        <li>多格式书按设备默认打开：手机 EPUB（可调字号）、电脑 PDF（开得快）</li>
+        <li>手动切过的格式仍然最高优先，设备分流不覆盖</li>
+      </ul>
+      <div class="version-check">
+        <button type="button" class="ghost-btn" id="version-check">检查更新</button>
+        <span class="version-result" id="version-result"></span>
+      </div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <label class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <input id="search" type="search" placeholder="搜索书名或作者" aria-label="搜索书名或作者" autocomplete="off">
+    </label>
+    <label class="sort-label">排序
+      <select id="sort" aria-label="排序方式">
+        <option value="guess" selected>猜你想看</option>
+        <option value="added">最近添加</option>
+        <option value="title">书名</option>
+        <option value="author">作者</option>
+      </select>
+    </label>
+    <div class="theme-dots" role="group" aria-label="主题切换">
+      <button class="theme-dot" data-theme="night" style="background:#111C29" title="深夜" aria-pressed="true"></button>
+      <button class="theme-dot" data-theme="paper" style="background:#F6F1E6" title="纸笺" aria-pressed="false"></button>
+      <button class="theme-dot" data-theme="ink" style="background:#111417" title="水墨" aria-pressed="false"></button>
+      <button class="theme-dot" data-theme="tide" style="background:#0D2527" title="潮汐" aria-pressed="false"></button>
+    </div>
+    <a class="repo-link" href="https://github.com/rachavip/night-library" target="_blank" rel="noopener noreferrer" title="项目主页（GitHub）">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>
+      <span>GitHub</span>
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>藏书 <span id="stat-count">—</span> 册</h1>
+    <p>演示书架 · 点击任意一本书试试详情与阅读器，顶栏四个圆点切换主题，搜索框可以直接搜。</p>
+  </section>
+
+  <div class="layout">
+    <aside class="rail">
+      <section class="rail-group">
+        <div class="rail-group-head"><h2>阅读状态</h2></div>
+        <div class="rail-items" id="rail-states"></div>
+      </section>
+      <section class="rail-group">
+        <div class="rail-group-head"><h2>丛书</h2></div>
+        <div class="rail-items" id="rail-series"></div>
+      </section>
+      <section class="rail-group">
+        <div class="rail-group-head"><h2>关于</h2></div>
+        <p class="rail-note">
+          这里是夜读的 Web 演示站：界面照真实部署的样子做，书和阅读进度都是内置假数据。<br>
+          真实部署一条命令：<code>docker compose pull &amp;&amp; docker compose up -d</code>
+        </p>
+      </section>
+    </aside>
+
+    <div class="shelf-col">
+      <div class="shelf" id="shelf"></div>
+    </div>
+  </div>
+
+  <section class="features">
+    <h2>夜读有什么</h2>
+    <p>标「服务端」的能力跑在你自己的 NAS / 服务器容器里，浏览器演示给不了，这里只列出说明。</p>
+    <div class="feature-grid">
+      <div class="feature-card"><b>多格式书库</b><span>EPUB / PDF / TXT / DOCX / MOBI 一起上架，多格式书右上角竖排角标，手机默认开 EPUB、电脑默认开 PDF。</span></div>
+      <div class="feature-card"><b>阅读器<span class="server-tag">演示可用</span></b><span>纸面质感、可调字号、阅读进度记忆，长按选字可触发朗读。</span></div>
+      <div class="feature-card"><b>TTS 朗读<span class="server-tag">服务端</span></b><span>阅读器里长按选段即可朗读，配合音乐播放器做伴读。</span></div>
+      <div class="feature-card"><b>猜你想看<span class="server-tag">演示可用</span></b><span>书架默认按你的口味排序：常看的词、搜过的词都算一票。</span></div>
+      <div class="feature-card"><b>丛书归并<span class="server-tag">演示可用</span></b><span>四大名著自动归组，也可以手动建丛书；同名分组升级后自动收拢。</span></div>
+      <div class="feature-card"><b>格式转换<span class="server-tag">服务端</span></b><span>EPUB / TXT / DOCX / PDF 互转，带进度条，转换完自动重新上架。</span></div>
+      <div class="feature-card"><b>留言板<span class="server-tag">服务端</span></b><span>访客留言带验证码与限流，同步写入 GitHub 仓库的 messages/ 文件夹。</span></div>
+      <div class="feature-card"><b>四套主题<span class="server-tag">演示可用</span></b><span>深夜 / 纸笺 / 水墨 / 潮汐，外加三档字体风格（楷 / 宋 / 黑），任意组合。</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <h4>这是什么</h4>
+      <p>「夜读」是一个部署在自己 NAS / 服务器上的电子书管理系统：把书丢进文件夹，网页里就有了书架、阅读器、朗读和留言板。本站只是它的界面演示，数据全是假的。</p>
+    </div>
+    <div>
+      <h4>真实部署一条命令</h4>
+      <code>docker run -d \
+  -p 8080:8080 \
+  -v /你的书库:/books \
+  -v ./data:/app/data \
+  ghcr.nju.edu.cn/rachavip/night-library:latest</code>
+    </div>
+    <div>
+      <h4>链接</h4>
+      <ul>
+        <li><a href="https://yedu.racha.cc.cd" target="_blank" rel="noopener">实际站点（真实运行中的夜读）↗</a></li>
+        <li><a href="https://github.com/rachavip/night-library" target="_blank" rel="noopener">主项目 night-library</a></li>
+        <li><a href="https://github.com/rachavip/night-library/releases" target="_blank" rel="noopener">版本发布记录</a></li>
+        <li><a href="https://github.com/rachavip/demo/tree/main/night-library-demo" target="_blank" rel="noopener">本演示站的源码</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="footer-note">演示数据不含任何真实书籍文件 · 界面元素与主项目 v3.21 同步 · 由 Cloudflare Pages 驱动</p>
+</footer>
+
+<!-- 书籍详情弹层 -->
+<div class="sheet-scrim" id="book-scrim" hidden></div>
+<div class="book-sheet" id="book-sheet" role="dialog" aria-modal="true" hidden>
+  <div class="book-sheet-cover" id="sheet-cover"></div>
+  <div style="position:relative;min-width:0">
+    <button type="button" class="book-sheet-close" id="sheet-close" aria-label="关闭">×</button>
+    <h3 class="book-sheet-name" id="sheet-name"></h3>
+    <div class="book-sheet-author" id="sheet-author"></div>
+    <div class="book-sheet-formats" id="sheet-formats"></div>
+    <div class="state-switch" id="sheet-state">
+      <button class="state-btn" data-state="reading">在读</button>
+      <button class="state-btn" data-state="wish">想读</button>
+      <button class="state-btn" data-state="done">读过</button>
+    </div>
+    <div class="book-sheet-links">
+      <button type="button" class="primary-btn" id="sheet-open">开始阅读</button>
+      <button type="button" class="ghost-btn" id="sheet-convert">转成 PDF</button>
+    </div>
+    <p class="demo-note">阅读状态切换和阅读器在演示站里真实可用；「转成 PDF」在真实部署中由服务端完成，演示站会提示不支持。</p>
+  </div>
+</div>
+
+<!-- 阅读器弹层 -->
+<div class="reader" id="reader" role="dialog" aria-modal="true" hidden>
+  <div class="reader-bar">
+    <button type="button" class="back" id="reader-back">‹ 返回书架</button>
+    <h3 id="reader-title"></h3>
+    <div class="reader-fn">
+      <button type="button" id="font-minus">A−</button>
+      <button type="button" id="font-plus">A＋</button>
+    </div>
+  </div>
+  <div class="reader-page" id="reader-page">
+    <div class="reader-sheet" id="reader-sheet"></div>
+  </div>
+  <div class="reader-foot">
+    <button type="button" id="page-prev">上一章</button>
+    <span class="reader-progress" id="reader-progress"></span>
+    <button type="button" id="page-next">下一章</button>
+  </div>
+</div>
+
+<script>
+/* ================= 演示数据（全部为内置假数据） ================= */
+const BOOKS = [
+  { id:1, title:'西游记', author:'吴承恩', formats:['epub','pdf','txt'], state:'reading', progress:38, series:'四大名著', added:9, heat:9,
+    cover:['#1d2a44','#3a4d73'], blurb:'石猴出世、大闹天宫，一路降妖伏魔往西天去。' },
+  { id:2, title:'红楼梦', author:'曹雪芹', formats:['epub','pdf'], state:'wish', progress:0, series:'四大名著', added:8, heat:8,
+    cover:['#4a1f26','#7d3a3a'], blurb:'大观园里的悲欢离合，一部写尽人情的书。' },
+  { id:3, title:'三国演义', author:'罗贯中', formats:['epub','txt'], state:'done', progress:100, series:'四大名著', added:7, heat:6,
+    cover:['#233a2c','#3f5e45'], blurb:'分久必合，合久必分，天下英雄逐鹿中原。' },
+  { id:4, title:'水浒传', author:'施耐庵', formats:['epub'], state:'reading', progress:62, series:'四大名著', added:6, heat:5,
+    cover:['#25313d','#41566b'], blurb:'一百单八将聚义梁山泊。' },
+  { id:5, title:'聊斋志异', author:'蒲松龄', formats:['pdf','txt'], state:'wish', progress:0, series:'', added:5, heat:7,
+    cover:['#2e2239','#544068'], blurb:'狐仙鬼魅皆有性情，写鬼写妖高人一等。' },
+  { id:6, title:'儒林外史', author:'吴敬梓', formats:['epub','txt'], state:'done', progress:100, series:'', added:4, heat:3,
+    cover:['#1f3a3d','#39616a'], blurb:'科举时代读书人的众生相，讽刺入骨。' },
+  { id:7, title:'呐喊', author:'鲁迅', formats:['epub','pdf','txt'], state:'reading', progress:24, series:'鲁迅作品', added:3, heat:9,
+    cover:['#3a2416','#7a4a22'], blurb:'铁屋中的呐喊：《狂人日记》《阿Q正传》《孔乙己》。' },
+  { id:8, title:'朝花夕拾', author:'鲁迅', formats:['epub','txt'], state:'wish', progress:0, series:'鲁迅作品', added:2, heat:4,
+    cover:['#3d2a33','#6e4a52'], blurb:'从百草园到三味书屋，温旧的回忆十篇。' },
+];
+const STATES = [ ['all','全部','—'], ['reading','在读',''], ['wish','想读',''], ['done','读过',''] ];
+/* 阅读器演示文本：公版古典短文三篇 */
+const CHAPTERS = [
+  { t:'桃花源记 · 陶渊明', ps:[
+    '晋太元中，武陵人捕鱼为业。缘溪行，忘路之远近。忽逢桃花林，夹岸数百步，中无杂树，芳草鲜美，落英缤纷。渔人甚异之，复前行，欲穷其林。',
+    '林尽水源，便得一山，山有小口，仿佛若有光。便舍船，从口入。初极狭，才通人。复行数十步，豁然开朗。土地平旷，屋舍俨然，有良田、美池、桑竹之属。阡陌交通，鸡犬相闻。其中往来种作，男女衣着，悉如外人。黄发垂髫，并怡然自乐。',
+    '见渔人，乃大惊，问所从来。具答之。便要还家，设酒杀鸡作食。村中闻有此人，咸来问讯。自云先世避秦时乱，率妻子邑人来此绝境，不复出焉，遂与外人间隔。问今是何世，乃不知有汉，无论魏晋。此人一一为具言所闻，皆叹惋。余人各复延至其家，皆出酒食。停数日，辞去。此中人语云：「不足为外人道也。」',
+    '既出，得其船，便扶向路，处处志之。及郡下，诣太守，说如此。太守即遣人随其往，寻向所志，遂迷，不复得路。',
+    '南阳刘子骥，高尚士也，闻之，欣然规往。未果，寻病终。后遂无问津者。']},
+  { t:'五柳先生传 · 陶渊明', ps:[
+    '先生不知何许人也，亦不详其姓字，宅边有五柳树，因以为号焉。闲静少言，不慕荣利。好读书，不求甚解；每有会意，便欣然忘食。',
+    '性嗜酒，家贫不能常得。亲旧知其如此，或置酒而招之；造饮辄尽，期在必醉。既醉而退，曾不吝情去留。环堵萧然，不蔽风日；短褐穿结，箪瓢屡空，晏如也。',
+    '常著文章自娱，颇示己志。忘怀得失，以此自终。赞曰：黔娄之妻有言：「不戚戚于贫贱，不汲汲于富贵。」其言兹若人之俦乎？衔觞赋诗，以乐其志，无怀氏之民欤？葛天氏之民欤？']},
+  { t:'陋室铭 · 刘禹锡', ps:[
+    '山不在高，有仙则名。水不在深，有龙则灵。斯是陋室，惟吾德馨。苔痕上阶绿，草色入帘青。谈笑有鸿儒，往来无白丁。可以调素琴，阅金经。无丝竹之乱耳，无案牍之劳形。南阳诸葛庐，西蜀子云亭。孔子云：何陋之有？']},
+];
+
+/* ================= 状态 ================= */
+const LS = 'night-demo-settings';
+const saved = JSON.parse(localStorage.getItem(LS) || '{}');
+let filter = { state: saved.state || 'all', series: null, q: '', sort: 'guess' };
+let currentBook = null;
+let chapter = 0, fontSize = 18;
+
+const $ = id => document.getElementById(id);
+
+/* ================= 主题 ================= */
+document.querySelectorAll('.theme-dot').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.documentElement.dataset.appTheme = btn.dataset.theme;
+    document.querySelectorAll('.theme-dot').forEach(b => b.setAttribute('aria-pressed', b === btn));
+    persist();
+  });
+});
+if (saved.theme) {
+  document.documentElement.dataset.appTheme = saved.theme;
+  document.querySelectorAll('.theme-dot').forEach(b =>
+    b.setAttribute('aria-pressed', b.dataset.theme === saved.theme));
+}
+function persist() {
+  localStorage.setItem(LS, JSON.stringify({
+    theme: document.documentElement.dataset.appTheme,
+    state: filter.state,
+  }));
+}
+
+/* ================= 左栏 ================= */
+function renderRail() {
+  const count = s => BOOKS.filter(b => s === 'all' ? true : b.state === s).length;
+  $('rail-states').innerHTML = STATES.map(([key, label]) => {
+    const n = key === 'all' ? BOOKS.length : count(key);
+    return `<button class="rail-item ${filter.state === key && !filter.series ? 'is-active' : ''}" data-state="${key}"><span>${label}</span><i>${n}</i></button>`;
+  }).join('');
+  const seriesList = [...new Set(BOOKS.filter(b => b.series).map(b => b.series))];
+  $('rail-series').innerHTML = seriesList.map(name => {
+    const n = BOOKS.filter(b => b.series === name).length;
+    return `<button class="rail-item ${filter.series === name ? 'is-active' : ''}" data-series="${name}"><span>${name}</span><i>${n}</i></button>`;
+  }).join('') || '<p class="rail-note">没有丛书。</p>';
+  document.querySelectorAll('#rail-states .rail-item').forEach(b =>
+    b.addEventListener('click', () => { filter.state = b.dataset.state; filter.series = null; renderRail(); renderShelf(); persist(); }));
+  document.querySelectorAll('#rail-series .rail-item').forEach(b =>
+    b.addEventListener('click', () => { filter.series = filter.series === b.dataset.series ? null : b.dataset.series; renderRail(); renderShelf(); }));
+}
+
+/* ================= 书架 ================= */
+function coverHTML(b, small) {
+  const fs = small ? 18 : 24;
+  return `<div class="demo-cover" style="background:linear-gradient(160deg,${b.cover[0]},${b.cover[1]})">
+    <b style="font-size:${fs}px">${b.title}</b><i>${b.author}</i></div>`;
+}
+function visible() {
+  let list = BOOKS.filter(b => filter.state === 'all' || b.state === filter.state);
+  if (filter.series) list = list.filter(b => b.series === filter.series);
+  if (filter.q) {
+    const q = filter.q.toLowerCase();
+    list = list.filter(b => b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q));
+  }
+  const sorters = {
+    guess: (a, b) => b.heat - a.heat,
+    added: (a, b) => b.added - a.added,
+    title: (a, b) => a.title.localeCompare(b.title, 'zh'),
+    author: (a, b) => a.author.localeCompare(b.author, 'zh'),
+  };
+  return list.sort(sorters[filter.sort]);
+}
+function renderShelf() {
+  const list = visible();
+  $('stat-count').textContent = BOOKS.length;
+  $('shelf').innerHTML = list.length ? list.map(b => `
+    <div class="book" data-id="${b.id}" role="button" tabindex="0" aria-label="${b.title}">
+      <div class="cover">${coverHTML(b)}
+        <div class="format-tags">${b.formats.map(f => `<span class="format-tag">${f.toUpperCase()}</span>`).join('')}</div>
+      </div>
+      <h3 class="book-title">${b.title}</h3>
+      <span class="book-author">${b.author}</span>
+      ${b.progress ? `<span class="progress-line"><i style="width:${b.progress}%"></i></span>` : ''}
+    </div>`).join('') : '<p class="shelf-empty">这一格里没有书。</p>';
+  document.querySelectorAll('.book').forEach(el => {
+    el.addEventListener('click', () => openSheet(+el.dataset.id));
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') openSheet(+el.dataset.id); });
+  });
+}
+
+/* ================= 搜索与排序 ================= */
+$('search').addEventListener('input', e => { filter.q = e.target.value.trim(); renderShelf(); });
+$('sort').addEventListener('change', e => { filter.sort = e.target.value; renderShelf(); });
+
+/* ================= 版本弹窗 ================= */
+$('version-badge').addEventListener('click', () => {
+  const pop = $('version-pop');
+  pop.hidden = !pop.hidden;
+  $('version-badge').setAttribute('aria-expanded', String(!pop.hidden));
+});
+$('version-close').addEventListener('click', () => { $('version-pop').hidden = true; $('version-badge').setAttribute('aria-expanded', 'false'); });
+$('version-check').addEventListener('click', () => {
+  $('version-result').textContent = '演示站：与主项目 v3.21 同步，已是最新。';
+});
+document.addEventListener('click', e => {
+  if (!$('version-pop').hidden && !$('version-pop').contains(e.target) && e.target !== $('version-badge')) {
+    $('version-pop').hidden = true;
+    $('version-badge').setAttribute('aria-expanded', 'false');
+  }
+});
+
+/* ================= 书籍详情 ================= */
+function openSheet(id) {
+  currentBook = BOOKS.find(b => b.id === id);
+  $('sheet-cover').innerHTML = coverHTML(currentBook, true);
+  $('sheet-name').textContent = currentBook.title;
+  $('sheet-author').textContent = currentBook.author + ' · ' + currentBook.blurb;
+  $('sheet-formats').innerHTML = currentBook.formats.map(f => `<span class="format-tag">${f.toUpperCase()}</span>`).join('');
+  document.querySelectorAll('#sheet-state .state-btn').forEach(b =>
+    b.classList.toggle('is-active', b.dataset.state === currentBook.state));
+  $('book-scrim').hidden = false;
+  $('book-sheet').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet() {
+  $('book-scrim').hidden = true;
+  $('book-sheet').hidden = true;
+  document.body.style.overflow = '';
+}
+$('sheet-close').addEventListener('click', closeSheet);
+$('book-scrim').addEventListener('click', closeSheet);
+document.querySelectorAll('#sheet-state .state-btn').forEach(b =>
+  b.addEventListener('click', () => {
+    currentBook.state = b.dataset.state;
+    document.querySelectorAll('#sheet-state .state-btn').forEach(x => x.classList.toggle('is-active', x === b));
+    renderRail(); renderShelf();
+  }));
+$('sheet-convert').addEventListener('click', () => {
+  $('sheet-convert').textContent = '演示站不支持转换';
+  setTimeout(() => { $('sheet-convert').textContent = '转成 PDF'; }, 1800);
+});
+$('sheet-open').addEventListener('click', () => {
+  closeSheet();
+  $('reader-title').textContent = currentBook.title + ' · 演示文本';
+  $('reader').hidden = false;
+  document.body.style.overflow = 'hidden';
+  chapter = 0;
+  fontSize = 18;
+  applyReader();
+});
+$('reader-back').addEventListener('click', () => {
+  $('reader').hidden = true;
+  document.body.style.overflow = '';
+});
+
+/* ================= 阅读器 ================= */
+function applyReader() {
+  const ch = CHAPTERS[chapter];
+  $('reader-sheet').innerHTML = `<h2>${ch.t}</h2>` + ch.ps.map(p => `<p>${p}</p>`).join('');
+  $('reader-sheet').style.fontSize = fontSize + 'px';
+  $('reader-progress').textContent = `演示文本 ${chapter + 1} / ${CHAPTERS.length}`;
+  $('page-prev').disabled = chapter === 0;
+  $('page-next').disabled = chapter === CHAPTERS.length - 1;
+  $('reader-page').scrollTop = 0;
+}
+$('page-prev').addEventListener('click', () => { if (chapter > 0) { chapter--; applyReader(); } });
+$('page-next').addEventListener('click', () => { if (chapter < CHAPTERS.length - 1) { chapter++; applyReader(); } });
+$('font-plus').addEventListener('click', () => { fontSize = Math.min(28, fontSize + 2); applyReader(); });
+$('font-minus').addEventListener('click', () => { fontSize = Math.max(14, fontSize - 2); applyReader(); });
+document.addEventListener('keydown', e => {
+  if (!$('reader').hidden) {
+    if (e.key === 'ArrowLeft') $('page-prev').click();
+    if (e.key === 'ArrowRight') $('page-next').click();
+    if (e.key === 'Escape') $('reader-back').click();
+  } else if (!$('book-sheet').hidden && e.key === 'Escape') closeSheet();
+});
+
+/* ================= 启动 ================= */
+renderRail();
+renderShelf();
+</script>
+</body>
+</html>

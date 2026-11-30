@@ -1,0 +1,93 @@
+name: 与主项目同步
+
+# 每天检查一次主仓库 night-library：
+#   1) tokens.css（皮肤层：配色/字体/主题变量）有变化 → 自动提交到本仓库，
+#      Cloudflare Pages 检测到 push 自动重新部署 —— 皮肤永远自动跟随主项目。
+#   2) version.json 的版本号变了 → 更新 DEMO_VERSION，并开一个 issue
+#      提醒人工检查「结构层」同步（新功能的交互需要人工复刻）。
+on:
+  schedule:
+    - cron: "0 3 * * *"   # 每天 UTC 3 点（北京上午 11 点）
+  workflow_dispatch:       # 也允许手动触发
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 拉取主项目最新版本与皮肤
+        run: |
+          curl -sfL https://raw.githubusercontent.com/rachavip/night-library/main/version.json -o night-library-demo/version.upstream.json
+          curl -sfL https://raw.githubusercontent.com/rachavip/night-library/main/public/css/tokens.css -o night-library-demo/tokens.upstream.css
+          MAIN_VER=$(python3 -c "import json;print(json.load(open('night-library-demo/version.upstream.json'))['version'])")
+          echo "MAIN_VER=$MAIN_VER" >> "$GITHUB_ENV"
+          echo "主项目当前版本: $MAIN_VER"
+
+      - name: 对比并同步
+        run: |
+          CHANGED=0
+          # 1) tokens.css 变了就替换
+          if ! diff -q night-library-demo/tokens.css night-library-demo/tokens.upstream.css >/dev/null 2>&1; then
+            mv night-library-demo/tokens.upstream.css night-library-demo/tokens.css
+            echo "tokens.css 已同步主项目最新版"
+            CHANGED=1
+          else
+            rm night-library-demo/tokens.upstream.css
+            echo "tokens.css 无变化"
+          fi
+          # 2) 版本号变了就更新 DEMO_VERSION
+          DEMO_VER=$(cat night-library-demo/DEMO_VERSION | tr -d '[:space:]')
+          if [ "$DEMO_VER" != "$MAIN_VER" ]; then
+            echo "$MAIN_VER" > night-library-demo/DEMO_VERSION
+            echo "版本号 $DEMO_VER → $MAIN_VER"
+            CHANGED=1
+          fi
+          echo "CHANGED=$CHANGED" >> "$GITHUB_ENV"
+          echo "VER_DIFFER=$([ "$DEMO_VER" != "$MAIN_VER" ] && echo 1 || echo 0)" >> "$GITHUB_ENV"
+
+      - name: 提交同步结果（触发 CF Pages 自动部署）
+        if: env.CHANGED == '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "同步主项目 v${MAIN_VER}（皮肤与版本标记）"
+          git push
+
+      - name: 版本变了就开 issue 提醒检查结构同步
+        if: env.VER_DIFFER == '1'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const ver = process.env.MAIN_VER;
+            const title = `主项目已发布 v${ver} —— 检查演示站结构同步`;
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo,
+              state: 'open', per_page: 100,
+            });
+            if (issues.data.some(i => i.title === title)) {
+              console.log('已有同名 issue，跳过');
+              return;
+            }
+            await github.rest.issues.create({
+              owner: context.repo.owner, repo: context.repo.repo,
+              title: title,
+              body: [
+                '主项目 [night-library](https://github.com/rachavip/night-library) 已发布新版本 **v' + ver + '**。',
+                '',
+                '自动同步已完成的（皮肤层，全自动）：',
+                '- [x] tokens.css（配色 / 字体 / 主题变量）',
+                '- [x] DEMO_VERSION 版本标记',
+                '',
+                '需要人工检查的（结构层，脚本复刻不了）：',
+                '- [ ] 主项目本次有没有新增界面功能 / 交互？有的话在演示站复刻',
+                '- [ ] README / 页脚的版本号文案要不要更新',
+                '',
+                '检查完对照主仓库的 version.json notes 逐条过即可。检查完可关闭本 issue。'
+              ].join('\n'),
+            });

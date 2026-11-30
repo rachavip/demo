@@ -1,0 +1,120 @@
+/* 夜读书房 — design tokens. Deep ink blue, warm paper light, one amber lamp. */
+:root {
+  --night-900: #0B121C;
+  --night-800: #111C29;
+  --night-700: #16283A;
+  --line: #2A3A4C;
+  --line-soft: rgba(42, 58, 76, 0.55);
+  --paper: #EDE6D8;
+  --dim: #93A0B0;
+  --amber: #E9A23B;
+  --amber-soft: rgba(233, 162, 59, 0.13);
+  /* 左栏面板的底（留言板、继续阅读、最近在读、阅读统计那行）。
+   * 用半透明而不是实心 night-800：设了壁纸时，实心块会在壁纸上抠出一块块黑板。
+   * 四套主题各给一份——浅色主题必须用浅色玻璃，否则整页会黑一块。 */
+  --panel-glass: rgba(11, 18, 28, 0.72);
+
+  /* Paper reading surface — only inside the reader. */
+  --sheet: #F5F0E4;
+  --sheet-ink: #2B2A25;
+  --sheet-dim: #6F6A5C;
+
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  /* 楷体只用在标题和分组名上：Windows 是「楷体」，macOS 是 Kaiti SC，
+   * 两者都没有时退回宋体，宁可变成宋体也不要变成黑体，气质不能丢。 */
+  --kai: "Kaiti SC", "STKaiti", "KaiTi", "楷体", "AR PL UKai CN", "Source Han Serif SC", "Songti SC", serif;
+  /* 隶书只有 Windows 自带（LiSu），macOS 要装了 Office 才有 STLiti，手机基本没有。
+   * 所以隶书主题在设置里明确标成「仅 Windows 稳」，缺字时退回楷体而不是黑体。 */
+  --li: "LiSu", "隶书", "STLiti", "华文隶书", "Kaiti SC", "KaiTi", "楷体", serif;
+  --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+
+  /* ---- 排版角色：字体风格（设置 → 字体风格）改的就是这三组 ----
+   * brand  顶栏「夜读」        head  大标题 / 分组名 / 抽屉标题
+   * book   书名（卡片、详情、继续阅读）
+   * 配色主题与字体风格互不影响，可以任意组合。 */
+  --f-brand: var(--kai);  --w-brand: 700;  --ls-brand: 3px;
+  --f-head: var(--kai);   --w-head: 700;   --ls-head: 2px;
+  --f-book: var(--kai);   --w-book: 700;   --ls-book: 0.02em;
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ---- themes. Applied via <html data-app-theme="..."> on the library UI ---- */
+:root[data-app-theme="paper"] {
+  --night-900: #EFE9DC;
+  --night-800: #F6F1E6;
+  --night-700: #E4DCCB;
+  --line: #C9BDA6;
+  --line-soft: rgba(120, 106, 80, 0.28);
+  --paper: #2B2A25;
+  --dim: #736B5C;
+  --amber: #8A5A1F;
+  --amber-soft: rgba(138, 90, 31, 0.12);
+  --panel-glass: rgba(239, 233, 220, 0.84);
+}
+:root[data-app-theme="ink"] {
+  --night-900: #07090B;
+  --night-800: #111417;
+  --night-700: #1B2024;
+  --line: #2B3238;
+  --line-soft: rgba(43, 50, 56, 0.6);
+  --paper: #E4E4E2;
+  --dim: #868E95;
+  --amber: #D9C08A;
+  --amber-soft: rgba(217, 192, 138, 0.12);
+  --panel-glass: rgba(7, 9, 11, 0.76);
+}
+:root[data-app-theme="tide"] {
+  --night-900: #071A1B;
+  --night-800: #0D2527;
+  --night-700: #123236;
+  --line: #245054;
+  --line-soft: rgba(36, 80, 84, 0.55);
+  --paper: #E1EFEA;
+  --dim: #8FB0AA;
+  --amber: #6ED0B6;
+  --amber-soft: rgba(110, 208, 182, 0.13);
+  --panel-glass: rgba(7, 26, 27, 0.74);
+}
+
+/* --scrim follows the dim slider. The text halo is user-selectable in the
+ * settings drawer: soft (default), crisp outline, or none. Light themes need
+ * a light halo, so only the halo colours are defined per theme here. */
+:root { --scrim: rgba(11, 18, 28, 0.62); --halo-1: rgba(0, 0, 0, .95); --halo-2: rgba(0, 0, 0, .8); }
+:root[data-app-theme="paper"] { --scrim: rgba(239, 233, 220, 0.70); --halo-1: rgba(255, 255, 255, .95); --halo-2: rgba(255, 255, 255, .8); }
+:root[data-app-theme="ink"] { --scrim: rgba(7, 9, 11, 0.68); }
+:root[data-app-theme="tide"] { --scrim: rgba(7, 26, 27, 0.66); }
+
+:root, :root[data-text-effect="soft"] {
+  --text-halo: 0 1px 2px var(--halo-1), 0 0 4px var(--halo-2);
+}
+:root[data-text-effect="crisp"] {
+  --text-halo: -1px -1px 0 var(--halo-1), 1px -1px 0 var(--halo-1),
+               -1px 1px 0 var(--halo-1), 1px 1px 0 var(--halo-1),
+               0 2px 5px var(--halo-2);
+}
+:root[data-text-effect="off"] { --text-halo: none; }
+
+/* ---- 字体风格。Applied via <html data-typeface="..."> ----
+ * 默认（kai 楷书通排）写在 :root 里，下面三个是另外三套。
+ * 每套只换字体族、字重、字距——字号跟着布局走，不随风格变，避免版面跳动。 */
+/* 宋体书卷：书名与标题回到宋体。宋体没有真粗体，700 在 Windows 上是合成的，
+ * 所以降到 600，靠字距（5px）撑住标题的气派。 */
+:root[data-typeface="song"] {
+  --f-brand: var(--serif); --w-brand: 600; --ls-brand: 6px;
+  --f-head: var(--serif);  --w-head: 600;  --ls-head: 4px;
+  --f-book: var(--serif);  --w-book: 600;  --ls-book: 0.01em;
+}
+/* 黑体骨架：最稳、最显眼，任何设备都不跑版，书卷气少一些。 */
+:root[data-typeface="sans"] {
+  --f-brand: var(--sans); --w-brand: 800; --ls-brand: 2px;
+  --f-head: var(--sans);  --w-head: 800;  --ls-head: 3px;
+  --f-book: var(--sans);  --w-book: 600;  --ls-book: 0;
+}
+/* 隶书骨架：品牌与分组名走隶书，书名仍是宋体——隶书笔画重，堆在书名上会糊。 */
+:root[data-typeface="li"] {
+  --f-brand: var(--li);   --w-brand: 700;  --ls-brand: 5px;
+  --f-head: var(--li);    --w-head: 700;  --ls-head: 4px;
+  --f-book: var(--serif); --w-book: 600;  --ls-book: 0.01em;
+}
