@@ -148,6 +148,12 @@ button { font-family: inherit; cursor: pointer; }
   border-radius: 3px;
   font-size: 13px;
 }
+/* ---- 顶栏昼夜快切（与真实版本同款）：深色显示太阳，纸笺显示月亮 ---- */
+.day-night { display: inline-flex; align-items: center; justify-content: center; padding: 6px 8px; }
+.day-night .ic-sun { display: none; }
+.day-night .ic-moon { display: inline; }
+:root[data-app-theme="paper"] .day-night .ic-sun { display: inline; }
+:root[data-app-theme="paper"] .day-night .ic-moon { display: none; }
 .theme-dots { display: flex; align-items: center; gap: 6px; }
 .theme-dot {
   width: 16px; height: 16px;
@@ -491,11 +497,15 @@ footer code {
         <option value="author">作者</option>
       </select>
     </label>
+    <button class="ghost-btn day-night" id="day-night" aria-label="白天黑夜主题切换" title="切换到白天（纸笺）">
+      <svg class="ic-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>
+      <svg class="ic-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+    </button>
     <div class="theme-dots" role="group" aria-label="主题切换">
-      <button class="theme-dot" data-theme="night" style="background:#111C29" title="深夜" aria-pressed="true"></button>
+      <button class="theme-dot" data-theme="night" style="background:#111C29" title="夜读" aria-pressed="true"></button>
       <button class="theme-dot" data-theme="paper" style="background:#F6F1E6" title="纸笺" aria-pressed="false"></button>
-      <button class="theme-dot" data-theme="ink" style="background:#111417" title="水墨" aria-pressed="false"></button>
-      <button class="theme-dot" data-theme="tide" style="background:#0D2527" title="潮汐" aria-pressed="false"></button>
+      <button class="theme-dot" data-theme="ink" style="background:#111417" title="墨影" aria-pressed="false"></button>
+      <button class="theme-dot" data-theme="tide" style="background:#0D2527" title="青屿" aria-pressed="false"></button>
     </div>
     <a class="repo-link" href="https://github.com/rachavip/night-library" target="_blank" rel="noopener noreferrer" title="项目主页（GitHub）">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>
@@ -545,7 +555,7 @@ footer code {
       <div class="feature-card"><b>丛书归并<span class="server-tag">演示可用</span></b><span>四大名著自动归组，也可以手动建丛书；同名分组升级后自动收拢。</span></div>
       <div class="feature-card"><b>格式转换<span class="server-tag">服务端</span></b><span>EPUB / TXT / DOCX / PDF 互转，带进度条，转换完自动重新上架。</span></div>
       <div class="feature-card"><b>留言板<span class="server-tag">服务端</span></b><span>访客留言带验证码与限流，同步写入 GitHub 仓库的 messages/ 文件夹。</span></div>
-      <div class="feature-card"><b>四套主题<span class="server-tag">演示可用</span></b><span>深夜 / 纸笺 / 水墨 / 潮汐，外加三档字体风格（楷 / 宋 / 黑），任意组合。</span></div>
+      <div class="feature-card"><b>四套主题<span class="server-tag">演示可用</span></b><span>夜读 / 纸笺 / 墨影 / 青屿，外加三档字体风格（楷 / 宋 / 黑），任意组合。</span></div>
     </div>
   </section>
 </main>
@@ -570,7 +580,6 @@ footer code {
         <li><a href="https://yedu.racha.cc.cd" target="_blank" rel="noopener">实际站点（真实运行中的夜读）↗</a></li>
         <li><a href="https://github.com/rachavip/night-library" target="_blank" rel="noopener">主项目 night-library</a></li>
         <li><a href="https://github.com/rachavip/night-library/releases" target="_blank" rel="noopener">版本发布记录</a></li>
-        <li><a href="https://github.com/rachavip/demo/tree/main/night-library-demo" target="_blank" rel="noopener">本演示站的源码</a></li>
       </ul>
     </div>
   </div>
@@ -666,17 +675,29 @@ let chapter = 0, fontSize = 18;
 const $ = id => document.getElementById(id);
 
 /* ================= 主题 ================= */
+let demoLastDark = 'night'; // 记住切去纸笺之前的深色主题，回来时还原同一套
+function applyTheme(theme) {
+  document.documentElement.dataset.appTheme = theme;
+  document.querySelectorAll('.theme-dot').forEach(b =>
+    b.setAttribute('aria-pressed', b.dataset.theme === theme));
+  const dn = document.getElementById('day-night');
+  if (dn) dn.title = theme === 'paper' ? '切回深色主题' : '切换到白天（纸笺）';
+  persist();
+}
 document.querySelectorAll('.theme-dot').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.documentElement.dataset.appTheme = btn.dataset.theme;
-    document.querySelectorAll('.theme-dot').forEach(b => b.setAttribute('aria-pressed', b === btn));
-    persist();
+    if (btn.dataset.theme !== 'paper') demoLastDark = btn.dataset.theme;
+    applyTheme(btn.dataset.theme);
   });
 });
+document.getElementById('day-night').addEventListener('click', () => {
+  const cur = document.documentElement.dataset.appTheme;
+  if (cur === 'paper') applyTheme(demoLastDark);
+  else { demoLastDark = cur; applyTheme('paper'); }
+});
 if (saved.theme) {
-  document.documentElement.dataset.appTheme = saved.theme;
-  document.querySelectorAll('.theme-dot').forEach(b =>
-    b.setAttribute('aria-pressed', b.dataset.theme === saved.theme));
+  if (saved.theme !== 'paper') demoLastDark = saved.theme;
+  applyTheme(saved.theme);
 }
 function persist() {
   localStorage.setItem(LS, JSON.stringify({
