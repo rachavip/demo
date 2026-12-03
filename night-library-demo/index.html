@@ -469,14 +469,14 @@ footer code {
     <img class="brand-logo" src="logo-icon.png" alt="" aria-hidden="true">
     <span id="brand-name"><span class="brand-first">夜</span><span class="brand-last">读</span></span>
     <span class="brand-sub">演示站</span>
-    <button type="button" class="version-badge" id="version-badge" aria-expanded="false">当前版本：3.29（演示）</button>
+    <button type="button" class="version-badge" id="version-badge" aria-expanded="false">当前版本：3.30（演示）</button>
     <div class="version-pop" id="version-pop" hidden>
-      <div class="version-pop-head"><strong>版本 3.29</strong><button type="button" class="book-sheet-close" id="version-close" aria-label="关闭">×</button></div>
-      <div class="version-date">2026-12-03 · 演示站快照，跟随主仓库同步</div>
+      <div class="version-pop-head"><strong>版本 3.30</strong><button type="button" class="book-sheet-close" id="version-close" aria-label="关闭">×</button></div>
+      <div class="version-date">2026-12-04 · 演示站快照，跟随主仓库同步</div>
       <ul class="version-notes">
-        <li>自动丛书组名去杂：候选词两头的「的 / 之 / 了」先修剪再成组，「里的」这类凑巧重合的碎片词不再混进左栏</li>
-        <li>搜索升级：只认书名 / 作者、按匹配度排、一个字也能搜，搜不到时出「沾边」候选；中文上屏与回车搜索已修好</li>
-        <li>自动丛书取消组数上限，达标的组全部进左栏（约 10 行定高、往下滚），拖动排序照常</li>
+        <li>修好域名版音乐：公网域名打开播放器不再弹「未配置」；内网 IP 照样不泄露（占位主机加真实路径）</li>
+        <li>自动丛书组名去杂：「里的」这类凑巧重合的碎片词不再成组；取消组数上限，达标的组全进左栏</li>
+        <li>搜索升级：只认书名 / 作者、按匹配度排、一个字也能搜，搜不到时出「沾边」候选</li>
       </ul>
       <div class="version-check">
         <button type="button" class="ghost-btn" id="version-check">检查更新</button>
@@ -583,7 +583,7 @@ footer code {
       </ul>
     </div>
   </div>
-  <p class="footer-note">演示数据不含任何真实书籍文件 · 界面元素与主项目 v3.29 同步 · 由 Cloudflare Pages 驱动</p>
+  <p class="footer-note">演示数据不含任何真实书籍文件 · 界面元素与主项目 v3.30 同步 · 由 Cloudflare Pages 驱动</p>
 </footer>
 
 <!-- 书籍详情弹层 -->
@@ -775,7 +775,7 @@ $('version-badge').addEventListener('click', () => {
 });
 $('version-close').addEventListener('click', () => { $('version-pop').hidden = true; $('version-badge').setAttribute('aria-expanded', 'false'); });
 $('version-check').addEventListener('click', () => {
-  $('version-result').textContent = '演示站：与主项目 v3.29 同步，已是最新。';
+  $('version-result').textContent = '演示站：与主项目 v3.30 同步，已是最新。';
 });
 document.addEventListener('click', e => {
   if (!$('version-pop').hidden && !$('version-pop').contains(e.target) && e.target !== $('version-badge')) {
