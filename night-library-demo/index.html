@@ -469,14 +469,14 @@ footer code {
     <img class="brand-logo" src="logo-icon.png" alt="" aria-hidden="true">
     <span id="brand-name"><span class="brand-first">夜</span><span class="brand-last">读</span></span>
     <span class="brand-sub">演示站</span>
-    <button type="button" class="version-badge" id="version-badge" aria-expanded="false">当前版本：3.31（演示）</button>
+    <button type="button" class="version-badge" id="version-badge" aria-expanded="false">当前版本：3.32（演示）</button>
     <div class="version-pop" id="version-pop" hidden>
-      <div class="version-pop-head"><strong>版本 3.31</strong><button type="button" class="book-sheet-close" id="version-close" aria-label="关闭">×</button></div>
-      <div class="version-date">2026-12-04 · 演示站快照，跟随主仓库同步</div>
+      <div class="version-pop-head"><strong>版本 3.32</strong><button type="button" class="book-sheet-close" id="version-close" aria-label="关闭">×</button></div>
+      <div class="version-date">2026-12-05 · 演示站快照，跟随主仓库同步</div>
       <ul class="version-notes">
-        <li>域名版音乐补全：播放器对游客全方法放行，点播放不再被 401 拦在登录框，域名访客能完整走通免密登录→搜索→播放</li>
-        <li>修好域名版音乐：公网域名打开播放器不再弹「未配置」；内网 IP 照样不泄露（占位主机加真实路径）</li>
-        <li>自动丛书组名去杂：「里的」这类凑巧重合的碎片词不再成组；取消组数上限，达标的组全进左栏</li>
+        <li>音乐弹窗/登录全部走代理：不再跳出裸的 192.168.0.111:9500 页面，内网地址不外泄</li>
+        <li>新增「还没有歌在放」检测：播放器里一首歌都没有时，提示到音乐后台添加歌曲并收藏</li>
+        <li>检测连续两轮无音频才提示，不误报；暂停中不算没歌</li>
       </ul>
       <div class="version-check">
         <button type="button" class="ghost-btn" id="version-check">检查更新</button>
@@ -583,7 +583,7 @@ footer code {
       </ul>
     </div>
   </div>
-  <p class="footer-note">演示数据不含任何真实书籍文件 · 界面元素与主项目 v3.31 同步 · 由 Cloudflare Pages 驱动</p>
+  <p class="footer-note">演示数据不含任何真实书籍文件 · 界面元素与主项目 v3.32 同步 · 由 Cloudflare Pages 驱动</p>
 </footer>
 
 <!-- 书籍详情弹层 -->
@@ -775,7 +775,7 @@ $('version-badge').addEventListener('click', () => {
 });
 $('version-close').addEventListener('click', () => { $('version-pop').hidden = true; $('version-badge').setAttribute('aria-expanded', 'false'); });
 $('version-check').addEventListener('click', () => {
-  $('version-result').textContent = '演示站：与主项目 v3.31 同步，已是最新。';
+  $('version-result').textContent = '演示站：与主项目 v3.32 同步，已是最新。';
 });
 document.addEventListener('click', e => {
   if (!$('version-pop').hidden && !$('version-pop').contains(e.target) && e.target !== $('version-badge')) {
