@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers 静态站配置：盘仓演示站（pavault-demo 子目录）
+  // 部署命令：npx wrangler deploy（Git 集成自动执行）
+  "name": "demo",
+  "compatibility_date": "2026-12-25",
+  "assets": {
+    "directory": "./pavault-demo",
+    // 访问不存在的路径时返回 404 页（没有 404 页则回退默认）
+    "not_found_handling": "none"
+  }
+}
