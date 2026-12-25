@@ -26,6 +26,8 @@ body{margin:0;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;b
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:0 4px 18px rgba(15,23,42,.06);margin-bottom:20px}
 .cols .card{margin-bottom:20px}
 .card h2{margin:0 0 6px;font-size:17px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.card-head h2{margin:0}
 .hint{font-size:12.5px;color:var(--sub);line-height:1.6;margin:0 0 16px}
 .hint code{background:#f1f5f9;padding:1px 5px;border-radius:4px;color:#4338ca}
 .sch-tip{display:flex;align-items:flex-start;gap:8px;background:#eef2ff;border:1px solid #c7d2fe;
@@ -117,8 +119,11 @@ body{margin:0;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;b
     <!-- 右栏：源管理 + 云端存储 -->
     <div>
       <div class="card">
-        <h2>自定义上游源</h2>
-        <p class="hint">试着把「示例资源源 1」改名成「我的测试源」再保存，然后点右上角 <b>返回演示站首页</b> 看按钮变身效果；选「在线表格链接」格式还能体验批量分表配置。</p>
+        <div class="card-head">
+          <h2>自定义上游源</h2>
+          <button type="button" class="btn primary" id="btnAddSrc">➕ 添加源（填网址）</button>
+        </div>
+        <p class="hint">点上方「➕ 添加源」，在下方表单填写源名称、抓取网址并选择解析格式，保存即生效（演示数据仅存本浏览器）。试着把「示例资源源 1」改名成「我的测试源」，然后点右上角 <b>返回演示站首页</b> 看按钮变身效果。</p>
         <div id="srcList" class="src-list"></div>
         <div class="src-form">
           <input type="hidden" id="srcId">
@@ -264,6 +269,14 @@ function sheetsToText(sh){
 $('srcFormat').addEventListener('change', syncFormatRows);
 $('srcSheets').addEventListener('input', updSheetsCount);
 $('srcReset').addEventListener('click', () => { resetSrcForm(); srcMsg(''); });
+/* 「➕ 添加源」：清空表单进入新增模式，光标直达源名称 */
+$('btnAddSrc').addEventListener('click', () => {
+  resetSrcForm();
+  $('srcId').value = '';
+  srcMsg('✏️ 新增模式：填写源名称、抓取网址，选好解析格式后点「保存源」即新增');
+  $('srcName').focus();
+  $('srcName').scrollIntoView({behavior:'smooth', block:'center'});
+});
 $('srcFactory').addEventListener('click', () => {
   try{ sessionStorage.removeItem(SRC_KEY); }catch(e){}
   SOURCES = readSources(); renderSources(); resetSrcForm();
