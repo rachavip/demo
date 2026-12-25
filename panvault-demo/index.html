@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>盘仓 · 本地网盘链接管理系统</title>
+<title>盘仓 · 本地网盘链接管理（演示版）</title>
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=4">
 <link rel="apple-touch-icon" href="logo.png">
 <style>
@@ -941,15 +941,16 @@ body.pro-active .pro-tag{display:none}
         <button type="button" id="viewCardBtn" class="active" title="卡片视图"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span class="bt">卡片</span></button>
       </div>
       <button class="btn" id="btnCheck" title="批量检测当前列表已显示资源的网盘链接是否有效：免费版单次最多 5 条；解锁 Pro 完整版可无限制全库巡检（反爬严的网盘无法自动判定）。检测中再点一次可停止"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span class="bt">链接检测</span><span class="pro-tag" data-feature="full_check" title="Pro 完整版：无限制全库巡检">PRO</span></button>
-      <button class="btn u1" id="btnSyncUpstream" title="同步所有已启用的自定义上游源（点「⚙️ 配置源」添加自己的源）"><span class="bt">同步上游源</span></button>
-      <button class="btn" id="btnSourceCfg" title="配置自定义上游源"><span class="bt">⚙️ 配置源</span></button>
+      <button class="btn u1" id="btnSyncUpstream" title="只同步第 1 个启用的上游源（源在后台设置体验页改名后这里实时变身）"><span class="bt">同步上游（示例资源源 1）</span></button>
+      <a class="btn" id="btnSettings" href="settings.html" title="后台设置体验页：源增删改 + 云端存储配置（数据仅存本浏览器，改名后首页按钮实时变身）"><span class="bt">⚙️ 后台设置</span></a>
       <button class="btn primary" id="btnSyncAll" title="一键同步所有已启用的自定义上游源；未配置时请先点「⚙️ 配置源」"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg><span class="bt">一键同步全部</span></button>
       <span id="syncStat" class="sync-stat" style="display:none"></span>
       <div class="more-menu" id="moreMenuWrap">
         <button class="btn" id="btnMoreMenu" type="button" aria-expanded="false">更多 ▾</button>
         <div class="dropdown" id="moreMenu" style="display:none">
-          <button class="btn u2" id="btnSyncCustom1" title="同步自定义上游源 1（在「⚙️ 配置源」中填写地址并启用）"><span class="bt">自定义上游源 1</span></button>
-          <button class="btn u3" id="btnSyncCustom2" title="同步自定义上游源 2（在「⚙️ 配置源」中填写地址并启用）"><span class="bt">自定义上游源 2</span></button>
+          <div id="srcMenuItems" style="display:contents">
+            <!-- 单源同步菜单项：由 JS 按 sessionStorage 演示源动态生成（第 2 个起的启用源） -->
+          </div>
           <div class="sep"></div>
           <a class="btn" id="btnBackup" href="/download-backup"
              title="导出完整备份包（zip）：Excel 清单 + 全部封面图 + 你的编辑记录。与「导入还原」对应，导入时封面会自动挂回，是备份/迁移到新电脑的完整形态"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span class="bt">导出备份</span></a>
@@ -1239,6 +1240,7 @@ body.pro-active .pro-tag{display:none}
     <div class="wz-field"><label>抓取网址（URL）</label><input id="wizCfgUrl" placeholder="填写公开 JSON / RSS / 网页共享链接" readonly></div>
     <div class="wz-field"><label>解析格式</label><select id="wizCfgFmt"><option>通用 JSON 列表</option><option>网页链接提取</option><option>RSS 订阅</option></select></div>
     <button type="button" class="wz-cta" id="wizCfgSave">保存源 ✅</button>
+    <a class="wz-cta" id="wizCfgGo" href="settings.html" style="display:block;margin-top:10px;text-align:center;text-decoration:none">→ 前往后台设置页体验（改名实时生效）</a>
     <div id="wizCfgMsg" style="margin-top:10px;font-size:12.5px;color:#047857;font-weight:700;min-height:18px"></div>
   </div>
 </div>
@@ -2286,30 +2288,77 @@ $('moreMenu').addEventListener('click', () => setTimeout(closeMoreMenu, 0));
 document.addEventListener('click', e => {
   if (!e.target.closest('#moreMenuWrap')) closeMoreMenu();
 });
-/* ---------- 同步上游：多源，真正联网重抓 ---------- */
-const SYNC_BTNS = {
-  all:       $('btnSyncUpstream'),
-  custom1:   $('btnSyncCustom1'),
-  custom2:   $('btnSyncCustom2'),
-};
-$('btnSyncAll').addEventListener('click', () => $('btnSyncUpstream').click());
-const SYNC_LABEL = {
-  all:       '同步上游源',
-  custom1:   '自定义上游源 1',
-  custom2:   '自定义上游源 2',
-};
+/* ---------- 演示站同步 UI：源名称来自 sessionStorage，与后台设置体验页（settings.html）实时联动 ---------- */
+const DEMO_SRC_KEY = 'pvDemoSources';
+const DEMO_SRC_DEFAULT = [
+  {id:'demo1', name:'示例资源源 1', url:'https://example.com', format:'json_list', enabled:true},
+  {id:'demo2', name:'示例资源源 2', url:'https://example.com', format:'json_list', enabled:true},
+  {id:'demo3', name:'示例表格源（多分表）', url:'https://kdocs.cn/l/demoExample', format:'kdocs_doc',
+   sheets:[[1,'知识技能'],[7,'赚钱相关'],[8,'AI相关']], enabled:true},
+];
+let demoSourcesCache = null;
+function demoSources(){
+  if (demoSourcesCache) return demoSourcesCache;
+  try{
+    const raw = sessionStorage.getItem(DEMO_SRC_KEY);
+    const arr = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(arr) && arr.length) demoSourcesCache = arr.filter(x => x && x.id);
+  }catch(e){}
+  if (!demoSourcesCache) demoSourcesCache = DEMO_SRC_DEFAULT.slice();
+  return demoSourcesCache;
+}
 let syncTimer = null;
+let SRC_BTNS = {};        /* 源 id → 触发按钮（主按钮或「更多」菜单项），动态登记 */
+let primarySrcId = null;  /* 第 1 个启用源的 id（主按钮只同步它） */
+function enabledSources(){ return demoSources().filter(x => x.enabled !== false); }
+function srcLabel(sid){
+  const s = demoSources().find(x => x.id === sid);
+  return s ? (s.name || sid) : sid;
+}
+function syncSrcName(src){
+  if (src === 'all') return '一键同步全部';
+  if (src === 'recent') return '自动同步';
+  return srcLabel(src);
+}
+/* 按 sessionStorage 演示源渲染：主按钮=第1个启用源；「更多」菜单=第2个起的启用源（绿色圆点） */
+function renderSyncUI(){
+  const en = enabledSources();
+  primarySrcId = en.length ? en[0].id : null;
+  SRC_BTNS = {};
+  const main = $('btnSyncUpstream');
+  main.querySelector('.bt').textContent = en.length
+    ? '同步上游（' + (en[0].name || en[0].id) + '）'
+    : '同步上游（未配置）';
+  main.title = en.length
+    ? '只同步第 1 个启用的上游源：' + (en[0].name || en[0].id) + '（演示站点击为模拟效果）'
+    : '尚未配置上游源';
+  if (primarySrcId) SRC_BTNS[primarySrcId] = main;
+  const box = $('srcMenuItems');
+  box.innerHTML = en.slice(1).map(s =>
+    '<button class="btn u2" type="button" data-sync-src="' + esc(s.id || '') + '"' +
+    ' title="单独同步（演示）：' + esc(s.name || s.id || '') + '"><span class="bt">同步上游（' +
+    esc(s.name || s.id || '') + '）</span></button>').join('');
+  en.slice(1).forEach(s => {
+    const b = box.querySelector('[data-sync-src="' + esc(s.id || '') + '"]');
+    if (b) SRC_BTNS[s.id] = b;
+  });
+}
+renderSyncUI();
 
 function setSyncBusy(busy, src){
   /* busy 时只有真正在同步的源按钮显示「同步中…」，
-     其余按钮只置灰、保留原名；src=all → 全部标同步中 */
-  Object.entries(SYNC_BTNS).forEach(([k, b]) => {
+     其余按钮只置灰、保留原名；src=all → 主按钮和全部菜单项都标同步中 */
+  Object.entries(SRC_BTNS).forEach(([k, b]) => {
     const showRunning = !!busy && !!src && (src === 'all' || src === k);
-    b.querySelector('.bt').textContent = showRunning ? '同步中…' : SYNC_LABEL[k];
+    b.querySelector('.bt').textContent = showRunning
+      ? '同步中…'
+      : '同步上游（' + srcLabel(k) + '）';
     b.disabled = !!busy;
     b.style.opacity = busy ? .65 : 1;
     b.style.cursor = busy ? 'progress' : 'pointer';
   });
+  const all = $('btnSyncAll');
+  if (all){ all.disabled = !!busy; all.style.opacity = busy ? .65 : 1; all.style.cursor = busy ? 'progress' : 'pointer'; }
 }
 
 function showSyncToast(msg, kind){
@@ -2340,14 +2389,8 @@ function fmtElapsed(sec){
 function fmtClock(ts){
   try{ return new Date(ts * 1000).toLocaleTimeString('zh-CN', {hour12:false}); }catch(e){ return ''; }
 }
-const SYNC_TIP = '自动同步策略：每天 03:00 同步所有已启用的自定义上游源；03:40 自动备份到云端';
-/* 各同步源的中性名称（胶囊与提示用） */
-const SYNC_SRC_NAME = {
-  all:       '同步上游源',
-  recent:    '自动同步自定义上游源',
-  custom1:   '自定义上游源 1',
-  custom2:   '自定义上游源 2',
-};
+const SYNC_TIP = '自动同步策略：仅在东八区（北京时间）每天凌晨 03:00 自动执行一次；同步结束后约 03:05 自动备份到云端；重启或刷新页面不会额外触发同步（演示站为纯模拟）';
+/* 各同步源的显示名（胶囊与提示用）：见上方 syncSrcName()，按 sessionStorage 演示源动态取名 */
 function setSyncStat(s){
   const el = $('syncStat');
   if (!el) return;
@@ -2358,7 +2401,7 @@ function setSyncStat(s){
     el.style.display = '';
     el.className = 'sync-stat run';
     const usec = s.started ? fmtElapsed(Date.now() / 1000 - s.started) : '';
-    const sname = SYNC_SRC_NAME[s.src] || '同步';
+    const sname = syncSrcName(s.src) || '同步';
     el.textContent = sname + (usec ? ' ' + usec : '');
     el.title = (s.message || '上游同步进行中，完成后列表自动刷新') + '。' + SYNC_TIP;
   } else if (s && s.phase === 'ok' && s.ended){
@@ -2425,29 +2468,30 @@ async function pollSync(){
   }
 }
 
-Object.entries(SYNC_BTNS).forEach(([src, b]) => {
-  b.addEventListener('click', async () => {
-    if (b.disabled) return;
-    setSyncBusy(true, src);
-    showSyncToast('已开始同步：' + SYNC_LABEL[src] + '…', 'info');
-    try{
-      const r = await fetch('/api/sync?src=' + src + '&t=' + Date.now());
-      const j = await r.json();
-      if (!j.started && !j.running){
-        setSyncBusy(false);
-        showSyncToast('✗ ' + esc(j.message || '无法启动同步'), 'err');
-        hideToast(6000);
-        return;
-      }
-    }catch(e){
-      setSyncBusy(false);
-      showSyncToast('✗ 请求失败：' + esc(e.message), 'err');
-      hideToast(6000);
-      return;
-    }
-    if (syncTimer) clearInterval(syncTimer);
-    syncTimer = setInterval(pollSync, 1200);
-  });
+/* 演示站模拟同步：纯前端动画，不发任何真实网络请求 */
+async function startSync(src, b){
+  if (b && b.disabled) return;
+  setSyncBusy(true, src);
+  showSyncToast('演示模式：正在模拟同步「' + esc(syncSrcName(src)) + '」…', 'info');
+  await new Promise(r => setTimeout(r, 2600));
+  setSyncBusy(false);
+  showSyncToast('✓ 演示模式：「' + esc(syncSrcName(src)) + '」同步完成（纯模拟，无真实请求）', 'ok');
+  hideToast(4000);
+}
+/* 主按钮：只同步第 1 个启用源 */
+$('btnSyncUpstream').addEventListener('click', () => {
+  if (!primarySrcId){ demoNotice(); return; }
+  startSync(primarySrcId, $('btnSyncUpstream'));
+});
+/* 「一键同步全部」：模拟同步所有启用源 */
+$('btnSyncAll').addEventListener('click', () => startSync('all', $('btnSyncAll')));
+/* 「更多」菜单单源项（动态生成，事件委托绑定） */
+$('srcMenuItems').addEventListener('click', e => {
+  const b = e.target.closest('[data-sync-src]');
+  if (b){
+    startSync(b.getAttribute('data-sync-src'), b);
+    setTimeout(closeMoreMenu, 0);
+  }
 });
 
 /* 键盘快捷键：/ 聚焦搜索框 */
@@ -3162,8 +3206,7 @@ refreshR2Auto = function(){
 const DEMO_BLOCK_IDS = [
   'btnManual','btnTG','btnR2Backup','btnR2Restore','btnR2Auto',
   'btnImport','btnBatchImport','btnExportEncrypted','btnBatchSubmit',
-  'btnCheck','btnSyncUpstream','btnSourceCfg','btnSyncAll','btnSyncCustom1','btnSyncCustom2',
-  'btnClaimCode','btnActivatePro','proBadge','mSave','eSave','eDelete',
+  'btnCheck','btnClaimCode','btnActivatePro','proBadge','mSave','eSave','eDelete',
   'mCheck','eCheck','tgSaveCfg','tgSendCode','tgVerify','tg2faBtn',
   'tgLoadList','tgStart','btnParse','btnReadClip','mCovNone','eCovNone'
 ];
@@ -3315,16 +3358,16 @@ function wizUpdateDock(){
   $('wizModeCloud').classList.toggle('active', WIZ.mode === 'cloud');
 }
 
-/* 第 1 步：配置源弹窗 + 自动填入虚构示例 */
+/* 第 1 步：配置源引导 + 跳转后台设置体验页（改名后首页按钮实时变身） */
 function wizStep1(){
-  wizBubble(1, '添加自定义上游同步源', '点击「⚙️ 配置源」，新增你自己的公开资源源');
-  wizSpotlight($('btnSourceCfg'));
+  wizBubble(1, '添加自定义上游同步源', '点「⚙️ 后台设置」体验源配置，改名后首页按钮实时变身');
+  wizSpotlight($('btnSettings'));
   wizLater(() => { wizShow('wizCfgModal', true); wizHideSpot(); }, 650);
   wizLater(() => wizType('wizCfgName', '我的公开资源源 1'), 1200);
   wizLater(() => wizType('wizCfgUrl', 'https://example.com'), 2100);
   wizLater(() => {
     const save = $('wizCfgSave'); if (save) save.classList.add('wz-pop');
-    $('wizCfgMsg').textContent = '✅ 已保存（演示占位地址，不含真实链接）';
+    $('wizCfgMsg').textContent = '✅ 已保存（演示占位地址）· 点下方按钮去后台设置页真实体验';
   }, 3100);
 }
 
