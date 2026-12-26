@@ -1746,6 +1746,7 @@ async function boot(){
     }
     if (rMeta && rMeta.ok) { try { META = await rMeta.json(); } catch(e){} }
     if (rStatus && rStatus.ok) { try { STATUS = await rStatus.json(); } catch(e){} }
+    refreshStatsAndFilters();
     setView(viewMode, false);
     apply();
   }catch(e){ /* 网络异常保持内嵌兜底数据 */ }
@@ -2012,7 +2013,7 @@ function showStatusBanner(){
 }
 
 /* ---------- 初始化界面 ---------- */
-function initUI(){
+function refreshStatsAndFilters(){
   // 顶部统计
   const total = DATA.length;
   let stamp = '未知';
@@ -2071,11 +2072,15 @@ function initUI(){
     d.innerHTML = esc(k) + '<span class="c">' + v + '</span>';
     chips.appendChild(d);
   });
+}
 
-  chips.addEventListener('click', e => {
+function initUI(){
+  refreshStatsAndFilters();
+  // 板块点击：事件委托只绑一次（refreshStatsAndFilters 可重复调用刷新计数，不会叠加监听器）
+  $('chips').addEventListener('click', e => {
     const t = e.target.closest('.chip');
     if (!t) return;
-    [...chips.children].forEach(c => c.classList.remove('on'));
+    [...$('chips').children].forEach(c => c.classList.remove('on'));
     t.classList.add('on');
     apply();
   });
