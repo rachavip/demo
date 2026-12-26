@@ -913,7 +913,7 @@ body.pro-active .pro-tag{display:none}
         <span id="r2AutoState">未开启</span>
       </div>
       <span class="cloud-dest" id="cloudDest">
-        <span id="cloudAccount">备份位置：读取中…</span>
+        <span id="cloudAccount">备份位置：S3 / R2 / B2（演示存储桶）</span>
         <span class="dest-path" id="cloudPath"></span>
         <span class="last-backup" id="cloudLast"></span>
       </span>
@@ -1156,7 +1156,7 @@ body.pro-active .pro-tag{display:none}
     <h3>☕ 赞赏支持 · 解锁 PanVault 完整版</h3>
     <div class="hint">一机一码绑定：授权码与当前设备唯一绑定，不可跨设备复制使用；重装系统或升级版本只要 <code>data/</code> 保留，设备码不变。</div>
     <div class="pro-status" id="proStatus"></div>
-    <div class="pro-device">当前设备码：<code id="proDeviceCode">读取中…</code>（一机一码绑定）</div>
+    <div class="pro-device">当前设备码：<code id="proDeviceCode">PV-DEMO-2026-8888</code>（演示专用）</div>
     <div class="pro-privilege" id="proPrivilege"></div>
     <div class="pro-cols">
       <div class="pro-col">
@@ -1708,6 +1708,16 @@ function maybeDailyDonateTip(){
 })();
 
 /* ---------- 启动 ---------- */
+/* 内嵌兜底示例数据：demo_records.json 加载失败时保证首屏也有内容，杜绝「匹配 0 条」 */
+const SEED_DEMO_FALLBACK = [
+  {b:'编程开发', n:'Python 全栈开发实战教程（虚构示例·240 节视频）', p:'夸克网盘', t:'编程;Python;视频课程', d:'2026-12-20', u:'https://pan.quark.cn/s/demo-placeholder-01', s:'提取码：Demo1', src:'虚构示例数据', cov_path:'covers/cov_coding.jpg'},
+  {b:'设计素材', n:'UI/UX 高保真组件库合集（虚构示例·Figma+Sketch）', p:'百度网盘', t:'设计;UI;素材模板', d:'2026-12-18', u:'https://pan.baidu.com/s/demo-placeholder-02', s:'提取码：Demo2', src:'虚构示例数据', cov_path:'covers/cov_design.jpg'},
+  {b:'影视剪辑', n:'4K 剪辑素材包·转场/字幕/音效（虚构示例）', p:'阿里云盘', t:'影视;剪辑;素材', d:'2026-12-15', u:'https://www.alipan.com/s/demo-placeholder-03', s:'提取码：Demo3', src:'虚构示例数据', cov_path:'covers/cov_media.jpg'},
+  {b:'学习教程', n:'考研全科冲刺讲义合集（虚构示例·2027 版）', p:'迅雷网盘', t:'学习;考研;电子书', d:'2026-12-12', u:'https://pan.xunlei.com/s/demo-placeholder-04', s:'提取码：Demo4', src:'虚构示例数据', cov_path:'covers/cov_study.jpg'},
+  {b:'办公效率', n:'Office/WPS 高效模板 3000 套（虚构示例）', p:'天翼云盘', t:'办公;模板;效率', d:'2026-12-08', u:'https://cloud.189.cn/t/demo-placeholder-05', s:'提取码：Demo5', src:'虚构示例数据', cov_path:'covers/cov_office.jpg'},
+  {b:'AI 相关', n:'AI 绘画与本地大模型工具箱（虚构示例·整合包）', p:'UC网盘', t:'AI;绘画;大模型', d:'2026-12-05', u:'https://drive.uc.cn/s/demo-placeholder-06', s:'提取码：Demo6', src:'虚构示例数据', cov_path:'covers/cov_system.jpg'}
+];
+
 async function boot(){
   // 数据缺失（首次部署/容器空库）不算错误：页面照常出来，引导用户点「同步上游」
   const bust = '?t=' + Date.now();
@@ -1724,6 +1734,9 @@ async function boot(){
     if (rMeta && rMeta.ok) { try { META = await rMeta.json(); } catch(e){} }
     if (rStatus && rStatus.ok) { try { STATUS = await rStatus.json(); } catch(e){} }
   }catch(e){ /* 网络异常按空数据处理 */ }
+
+  /* 兜底：demo_records.json 缺失/失败时使用内嵌示例数据，首屏永不空白 */
+  if (!DATA.length) DATA = SEED_DEMO_FALLBACK;
 
   initUI();
   /* 「下载 Excel」悬停提示：数字随当前数据动态生成，不再写死 */
@@ -3200,6 +3213,8 @@ showFirstRunBanner = function(){};
 loadProStatus = async function(){
   const b = $('proBadge');
   if (b){ b.textContent = '🌐 在线演示版 · 获取部署'; b.title = '点击前往 GitHub 获取正式版部署'; }
+  const dc = $('proDeviceCode');
+  if (dc) dc.textContent = 'PV-DEMO-2026-8888';
 };
 updateProBadge = function(){
   const b = $('proBadge');
@@ -3207,7 +3222,7 @@ updateProBadge = function(){
 };
 refreshR2Hint = function(){
   const g = $('cloudGuide'); if (g) g.style.display = 'block';
-  const a = $('cloudAccount'); if (a) a.textContent = '🌐 在线演示环境 · 云端功能需部署后使用';
+  const a = $('cloudAccount'); if (a) a.textContent = '备份位置：S3 / R2 / B2（演示存储桶）';
   const b = $('btnR2Backup'); if (b) b.title = '纯静态演示环境，部署后可用';
 };
 refreshR2Auto = function(){
