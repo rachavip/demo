@@ -1719,7 +1719,20 @@ const SEED_DEMO_FALLBACK = [
 ];
 
 async function boot(){
-  // 数据缺失（首次部署/容器空库）不算错误：页面照常出来，引导用户点「同步上游」
+  /* 先用内嵌 6 条示例同步渲染：页面打开即刻有内容，绝不出现「正在载入数据…/匹配 0 条」 */
+  if (!DATA.length) DATA = SEED_DEMO_FALLBACK.slice();
+  initUI();
+  $('boot').style.display = 'none';
+  ['top','panel','result','sidebar'].forEach(id => $(id).style.display = '');
+  setView(viewMode, false);
+  apply();
+  showStatusBanner();
+  checkVersion();
+  loadProStatus();
+  maybeDailyDonateTip();
+  refreshR2Hint();
+
+  /* 后台加载完整演示数据（50 条），成功后无缝刷新界面；失败则保留兜底 6 条 */
   const bust = '?t=' + Date.now();
   try{
     const [rRec, rMeta, rStatus] = await Promise.all([
@@ -1729,35 +1742,13 @@ async function boot(){
     ]);
     if (rRec.ok){
       const d = await rRec.json();
-      if (Array.isArray(d)) DATA = d;
+      if (Array.isArray(d) && d.length) DATA = d;
     }
     if (rMeta && rMeta.ok) { try { META = await rMeta.json(); } catch(e){} }
     if (rStatus && rStatus.ok) { try { STATUS = await rStatus.json(); } catch(e){} }
-  }catch(e){ /* 网络异常按空数据处理 */ }
-
-  /* 兜底：demo_records.json 缺失/失败时使用内嵌示例数据，首屏永不空白 */
-  if (!DATA.length) DATA = SEED_DEMO_FALLBACK;
-
-  initUI();
-  /* 「下载 Excel」悬停提示：数字随当前数据动态生成，不再写死 */
-  if (META && META.total){
-    $('btnXlsx').title = '下载本地整理好的完整清单（共 ' + META.total.toLocaleString()
-      + ' 条：全部资源 + 各板块分表 + 板块/平台/标签汇总 + 最近更新）。'
-      + '每次同步成功后自动重新生成，点这里拿到的永远是最新版';
-  }
-  $('boot').style.display = 'none';
-  ['top','panel','result','sidebar'].forEach(id => $(id).style.display = '');
-  setView(viewMode, false);
-  apply();
-  if (!DATA.length){
-    showFirstRunBanner();
-  } else {
-    showStatusBanner();
-  }
-  checkVersion();
-  await loadProStatus();
-  maybeDailyDonateTip();
-  refreshR2Hint();
+    setView(viewMode, false);
+    apply();
+  }catch(e){ /* 网络异常保持内嵌兜底数据 */ }
 }
 
 /* ---------- 导入还原：备份包（zip 含封面）或纯 Excel 清单 → 按链接去重合并 ---------- */

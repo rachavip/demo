@@ -1,13 +1,13 @@
 # demo · 各项目 Web 演示站合集
 
-这个仓库统一收纳各个项目的 Web 演示站：**一个子文件夹 = 一个演示站**，各自独立部署在 Cloudflare Pages 上，更新互不干扰。
+这个仓库统一收纳各个项目的 Web 演示站（已收录：夜读 https://ye-du.pages.dev 、盘仓 https://panvault.pages.dev ）：**一个子文件夹 = 一个演示站**，各自独立部署在 Cloudflare Pages 上，更新互不干扰。
 
 ## 目前收录
 
 | 子目录 | 项目 | 说明 | 在线地址 |
 |---|---|---|---|
-| [night-library-demo/](night-library-demo/) | [夜读 night-library](https://github.com/rachavip/night-library) | 仿真实界面的交互演示（书架 / 详情 / 阅读器 / 主题切换），数据为演示假数据 | 待部署后填入 |
-| [panvault-demo/](panvault-demo/) | [盘仓 PanVault](https://github.com/rachavip/PanVault) | 卡通弹簧 8 步交互向导 + 云端备份单独演示，50 条纯虚构假数据，双模式切换 / 自动播放 | 待部署后填入 |
+| [night-library-demo/](night-library-demo/) | [夜读 night-library](https://github.com/rachavip/night-library) | 仿真实界面的交互演示（书架 / 详情 / 阅读器 / 主题切换），数据为演示假数据 | [https://ye-du.pages.dev](https://ye-du.pages.dev) |
+| [panvault-demo/](panvault-demo/) | [盘仓 PanVault](https://github.com/rachavip/PanVault) | 卡通弹簧 8 步交互向导 + 云端备份单独演示，50 条纯虚构假数据，双模式切换 / 自动播放 | [https://panvault.pages.dev](https://panvault.pages.dev) |
 
 > 以后有新项目的演示站，往下一节照步骤加即可。
 
